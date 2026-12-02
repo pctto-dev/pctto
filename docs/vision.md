@@ -1,0 +1,107 @@
+# pctto: vision
+
+## The problem
+
+Coding agents are only as good as the environment they work in. The same model writes careful,
+tested code in one repository and invents APIs in another. The difference is rarely the prompt of
+the day; it is the harness: the instructions the agent reads first, the documents it can find, the
+checks that run before work is called done, and the limits on what it may touch.
+
+Most teams build that harness by accident. A CLAUDE.md grows to 600 lines, a second agent gets
+its own copy of the rules that drifts out of date, nobody remembers why a permission was granted,
+and every new project starts again from an empty folder.
+
+## What pctto is
+
+A command-line kit that installs a working harness in any repository, plus an open repository
+where the community keeps improving it.
+
+```
+npx pctto init      # set up the harness in the current project
+npx pctto doctor    # audit it; text for people, --json for CI and agents
+npx pctto sync      # keep each agent's copy of the skills in step with .agents/
+```
+
+After `init`, the agent itself finishes the job: the `adapt-harness` skill reads the project's
+manifests and the official documentation of its stack, then proposes the quality gate, stack rules
+and permissions as an ADR for a human to approve. "Install and everything gets easier" means the
+tool does the setup and the agent does the tailoring, with sources, under human review.
+
+## The name
+
+PCTTO stands for Persona, Context, Task, Techniques, Output: the five things a well-formed
+instruction to an agent contains. AGENTS.md and every task card follow that order.
+
+The structure is close to the six components of a structured prompt described in the ISTQB
+Certified Tester Testing with Generative AI syllabus (CT-GenAI v1.1, section 2.1.1): role, context,
+instruction, input data, constraints and output format. PCTTO maps role to Persona, instruction to
+Task and output format to Output. Input data and constraints live inside Context in the pctto
+templates, so none of the six is lost. Techniques corresponds to the prompting techniques in
+section 2.1.2 of the same syllabus (prompt chaining, few-shot and meta prompting).
+
+## Principles
+
+1. **AGENTS.md is a map, not a manual.** It stays short and points to `docs/`, which is the
+   system of record. `pctto doctor` fails above 150 lines.
+2. **One source of rules.** AGENTS.md holds the rules; CLAUDE.md and GEMINI.md import it. Skills
+   are written once in `.agents/` and copied, not linked, to each agent's folder, because links
+   behave differently across operating systems.
+3. **Enforce with tools, not prose.** A rule a linter, a test or a permission setting can enforce
+   belongs there. Prose only explains which tool and why.
+4. **Fix the problem; never hide the signal.** No skipped tests, disabled lint rules or swallowed
+   errors to make a check pass.
+5. **Done means verified.** Every task ends with evidence: the command that ran and its result,
+   or an explicit "not verified".
+6. **Humans hold the gates.** Agents propose decisions as ADRs; people accept them. Anything hard
+   to undo asks first.
+7. **Portable.** Node scripts with zero dependencies, LF line endings, UTF-8. Nothing depends on
+   one operating system or one machine.
+8. **Sources or silence.** Skills that research a stack cite official documentation and mark gaps
+   instead of filling them from memory.
+
+## What the harness contains
+
+| Piece | Purpose |
+| ----- | ------- |
+| `AGENTS.md` | PCTTO-structured rules and a map of the repository |
+| `CLAUDE.md`, `GEMINI.md` | One-line imports of AGENTS.md plus tool-specific notes |
+| `.agents/skills/` | `help`, `resume`, `new-task`, `log-progress`, `new-decision`, `adapt-harness`, `retrospective` |
+| `.agents/agents/qa-reviewer.md` | Read-only reviewer that checks a change before it is called done |
+| `PROGRESS.md` | Plan, state and log; the memory that survives a context reset |
+| `docs/adr/`, `docs/tasks/` | Decision records and PCTTO task cards |
+| `.claude/settings.json` | Denies reading secrets and destructive git commands; asks before pushing or installing |
+| `.gitignore`, `.gitattributes`, `.editorconfig` | Secrets out of git, LF everywhere, consistent formatting |
+
+## How the harness improves itself
+
+Two skills close the loop:
+
+- `adapt-harness` runs when the stack changes. It turns documentation into rules, checks and
+  permissions, and can export the result as a **stack pack** for this repository.
+- `retrospective` runs when something went wrong. It classifies the cause (hallucination,
+  reasoning error, missing context, missing gate) and proposes the smallest fix, preferring a tool
+  over a sentence.
+
+Stack packs are the community part: a pack for Next.js, .NET, Django or Flutter holds the
+quality-gate command, the guide, the permissions and the doctor checks for that stack, each with
+its sources. `pctto init` will offer the packs that match what `detect` finds.
+
+## Roadmap
+
+- **0.1** `init`, `doctor`, `sync`, `detect`; core templates; tests; CI. (This skeleton.)
+- **0.2** `pctto update` with managed blocks, so user edits survive template upgrades.
+- **0.3** Stack packs: format, first packs (Node/TypeScript, .NET, Python), contribution guide.
+- **0.4** More agent targets (Codex, Cursor, Copilot), measured against their current docs.
+- **Later** Evaluation: measure whether a harness change actually reduces agent errors on a fixed
+  set of tasks, using metrics such as those in CT-GenAI section 2.3.1.
+
+## Known risks
+
+- **Pack maintenance.** Stacks move fast; a stale pack is worse than none. Every pack records the
+  versions and sources it was written against, and `doctor` warns when they age.
+- **Agent formats change.** Instruction files, skills and permission syntax differ between tools
+  and change between releases. Targets are isolated so one change does not break the rest.
+
+## References
+
+See [references.md](references.md).

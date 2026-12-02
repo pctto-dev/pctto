@@ -1,0 +1,41 @@
+# Contributing to pctto
+
+Thank you for helping. pctto is small on purpose; the bar for new code is that it makes agents
+measurably better or setup measurably easier.
+
+## Getting started
+
+```sh
+git clone https://github.com/pctto-dev/pctto.git
+cd pctto
+npm test
+node bin/pctto.mjs doctor
+```
+
+No install step: there are no dependencies.
+
+## Ground rules
+
+- Read `AGENTS.md`. It applies to people as much as to agents.
+- One change per pull request, with a test when behavior changes.
+- No new runtime dependency without an ADR (`docs/adr/`).
+- Everything must work on Linux, macOS and Windows.
+- Cite sources for any claim about how a tool or framework behaves.
+
+## Stack packs (coming in 0.3)
+
+A stack pack teaches the harness one technology. It will contain:
+
+- the quality-gate command (format, lint, type check, tests)
+- a guide for `docs/guides/<stack>.md` with the rules agents most often get wrong
+- permissions agents may use without asking
+- doctor checks specific to the stack
+- the versions it was written against and the URLs of its sources
+
+The easiest way to write one is to run the `adapt-harness` skill in a real project of that stack
+and export the approved result.
+
+## Reporting problems
+
+Open an issue with the command you ran, what you expected and what happened. For security issues,
+see `SECURITY.md` once it exists, or open an issue asking for a private contact.

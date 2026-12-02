@@ -1,0 +1,65 @@
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+// .agents/ is the single place where skills and subagents are edited. Each agent that reads
+// another folder gets a versioned copy instead of a link: links behave differently on Windows,
+// macOS and Linux, and a copy works right after `git clone` with no setup step.
+const SOURCE_DIR = ".agents";
+const FOLDERS = ["skills", "agents"];
+const TARGET_DIRS = [".claude"];
+
+function toPosix(path) {
+  return path.split("\\").join("/");
+}
+
+function listFiles(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true })
+    .map((name) => join(dir, name))
+    .filter((path) => statSync(path).isFile())
+    .map((path) => toPosix(relative(dir, path)))
+    .sort();
+}
+
+function readNormalized(path) {
+  // Compare content, not the line endings chosen by whoever checked the files out.
+  return readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+}
+
+function compareFolders(source, target) {
+  const fromSource = listFiles(source);
+  const fromTarget = listFiles(target);
+  const missing = fromSource.filter((f) => !fromTarget.includes(f)).map((f) => `missing: ${f}`);
+  const extra = fromTarget.filter((f) => !fromSource.includes(f)).map((f) => `extra: ${f}`);
+  const changed = fromSource
+    .filter((f) => fromTarget.includes(f))
+    .filter((f) => readNormalized(join(source, f)) !== readNormalized(join(target, f)))
+    .map((f) => `differs: ${f}`);
+  return [...missing, ...extra, ...changed];
+}
+
+function folderPairs(root) {
+  return TARGET_DIRS.flatMap((targetDir) =>
+    FOLDERS.filter((folder) => existsSync(join(root, SOURCE_DIR, folder))).map((folder) => ({
+      source: join(root, SOURCE_DIR, folder),
+      target: join(root, targetDir, folder),
+      label: `${targetDir}/${folder}`,
+    })),
+  );
+}
+
+/** Returns one line per difference between .agents/ and its copies; empty when in sync. */
+export function verifyAgentCopies(root) {
+  return folderPairs(root).flatMap(({ source, target, label }) =>
+    compareFolders(source, target).map((problem) => `${label}: ${problem}`),
+  );
+}
+
+/** Replaces each agent copy with the current content of .agents/. */
+export function syncAgentCopies(root) {
+  return folderPairs(root).map(({ source, target, label }) => {
+    rmSync(target, { recursive: true, force: true });
+    cpSync(source, target, { recursive: true });
+    return `copied   ${SOURCE_DIR}/${label.split("/")[1]} -> ${label}`;
+  });
+}

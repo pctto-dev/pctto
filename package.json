@@ -1,0 +1,43 @@
+{
+  "name": "pctto",
+  "version": "0.0.1",
+  "description": "Harness engineering kit for AI coding agents. One command sets up instructions, skills, quality gates and safety rails that work across Claude Code, Codex, Antigravity and others.",
+  "type": "module",
+  "bin": {
+    "pctto": "bin/pctto.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "doctor": "node bin/pctto.mjs doctor",
+    "sync": "node bin/pctto.mjs sync"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "harness",
+    "harness-engineering",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "agents-md",
+    "skills",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pctto-dev/pctto.git"
+  },
+  "homepage": "https://github.com/pctto-dev/pctto#readme",
+  "bugs": {
+    "url": "https://github.com/pctto-dev/pctto/issues"
+  }
+}
