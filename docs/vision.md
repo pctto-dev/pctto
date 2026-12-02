@@ -66,7 +66,8 @@ section 2.1.2 of the same syllabus (prompt chaining, few-shot and meta prompting
 | `AGENTS.md` | PCTTO-structured rules and a map of the repository |
 | `CLAUDE.md`, `GEMINI.md` | One-line imports of AGENTS.md plus tool-specific notes |
 | `.agents/skills/` | `help`, `resume`, `new-task`, `log-progress`, `new-decision`, `adapt-harness`, `retrospective` |
-| `.agents/agents/qa-reviewer.md` | Read-only reviewer that checks a change before it is called done |
+| `.agents/agents/qa-reviewer.md` | Read-only reviewer: acceptance evidence, invented APIs, hidden signals, security and accessibility |
+| `docs/guides/` | Generic security and accessibility (WCAG 2.2 AA) guides, tailored later by `adapt-harness` |
 | `PROGRESS.md` | Plan, state and log; the memory that survives a context reset |
 | `docs/adr/`, `docs/tasks/` | Decision records and PCTTO task cards |
 | `.claude/settings.json` | Denies reading secrets and destructive git commands; asks before pushing or installing |

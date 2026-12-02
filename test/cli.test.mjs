@@ -38,6 +38,8 @@ describe("init", () => {
     assert.ok(result.created.includes(".gitignore"), "gitignore template is renamed");
     assert.ok(existsSync(join(root, ".claude", "skills", "adapt-harness", "SKILL.md")), "skills are synced");
     assert.ok(existsSync(join(root, ".claude", "skills", "help", "SKILL.md")), "help skill is installed");
+    assert.ok(existsSync(join(root, "docs", "guides", "security.md")), "security guide is installed");
+    assert.ok(existsSync(join(root, "docs", "guides", "accessibility.md")), "accessibility guide is installed");
     const failed = runDoctor(root).filter((r) => !r.ok);
     assert.deepEqual(failed, []);
   });
