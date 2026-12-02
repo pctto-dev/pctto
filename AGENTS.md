@@ -10,7 +10,7 @@ necessarily developers. Clarity of output and safety of defaults matter more tha
 ## Context
 
 - pctto installs and audits an agent harness in other repositories. See `docs/vision.md`.
-- Stack: Node.js >= 20, ES modules, `node:test`. Zero runtime dependencies.
+- Stack: Node.js >= 22, ES modules, `node:test`. Zero runtime dependencies.
 - Layout: `bin/` entry point, `src/` commands, `templates/core/` files copied by `init`, `test/`.
 - Constraints: must run identically on Linux, macOS and Windows; must never overwrite a user file
   without `--force`; every template is in English.

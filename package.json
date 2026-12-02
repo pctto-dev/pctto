@@ -1,6 +1,6 @@
 {
   "name": "pctto",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Harness engineering kit for AI coding agents. One command sets up instructions, skills, quality gates and safety rails that work across Claude Code, Codex, Antigravity and others.",
   "type": "module",
   "bin": {
@@ -12,7 +12,7 @@
     "templates"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "test": "node --test",

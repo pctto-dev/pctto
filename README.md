@@ -33,7 +33,7 @@ agent. See [docs/vision.md](docs/vision.md) for the full rationale and roadmap.
 
 ## Requirements
 
-Node.js 20 or later. No other dependencies. Works on Linux, macOS and Windows.
+Node.js 22 or later. No other dependencies. Works on Linux, macOS and Windows.
 
 ## Contributing
 
